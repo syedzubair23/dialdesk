@@ -33,7 +33,7 @@ describe("WorkerDialog", () => {
     fireEvent.change(phone, { target: { value: "03ab-12x" } });
     expect(phone.value).toBe("03-12");
     expect(phone.getAttribute("inputmode")).toBe("tel");
-    expect(phone.maxLength).toBe(13);
+    expect(phone.maxLength).toBe(20);
   });
 
   it("shows the phone message under the field and does not save", async () => {

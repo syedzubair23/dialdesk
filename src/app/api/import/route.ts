@@ -1,8 +1,7 @@
-import { createClient } from "@tursodatabase/serverless/compat";
 import { routeAdmin } from "@/lib/guard";
 import { rateLimit } from "@/lib/rate-limit";
 import { logError } from "@/lib/redact";
-import { requireDbConfig } from "@/lib/db-config";
+import { sweepClient } from "@/features/notifications/sweep-client";
 import { parseCsv, parseJson } from "@/features/import/parse";
 import { importLeads, notifyAdmins, type ImportClient } from "@/features/import/run";
 
@@ -31,7 +30,7 @@ export async function POST(request: Request): Promise<Response> {
   const preview = { ready: parsed.rows.length, skipped: parsed.errors.length, errors: parsed.errors.slice(0, 50), unknownColumns: parsed.unknownColumns };
   if (url.searchParams.get("dryRun") === "1" || parsed.rows.length === 0) return Response.json(preview);
   try {
-    const client = createClient(requireDbConfig()) as unknown as ImportClient;
+    const client = sweepClient() as unknown as ImportClient;
     const summary = await importLeads(client, parsed.rows);
     await notifyAdmins(client, summary.inserted);
     return Response.json({ ...preview, summary });

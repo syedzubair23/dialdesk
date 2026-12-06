@@ -10,9 +10,9 @@ send workers out, and track who has paid.
 
 </div>
 
-https://github.com/user-attachments/assets/924c8a25-119e-4d07-9627-d42486e27f96
+https://github.com/user-attachments/assets/cf8b6d7a-59d9-4dfa-a0b0-1c22f6fc0511
 
-<p align="center"><sub>Video not playing? <a href="docs/media/dialdesk-demo.mp4">Open the 70-second demo</a>.</sub></p>
+<p align="center"><sub>Video not playing? <a href="docs/media/dialdesk-demo.mp4">Open the 75-second demo</a>.</sub></p>
 
 ---
 
@@ -22,7 +22,7 @@ https://github.com/user-attachments/assets/924c8a25-119e-4d07-9627-d42486e27f96
 - [Who it is for](#who-it-is-for)
 - [Quick start (local, 5 minutes)](#quick-start-local-5-minutes)
 - [Make it yours: `dialdesk.config.ts`](#make-it-yours-dialdeskconfigts)
-- [Importing your leads](#importing-your-leads)
+- [Getting your leads in](#getting-your-leads-in)
 - [How a team uses it day to day](#how-a-team-uses-it-day-to-day)
 - [Deploying to production](#deploying-to-production)
 - [Environment variables](#environment-variables)
@@ -41,6 +41,7 @@ https://github.com/user-attachments/assets/924c8a25-119e-4d07-9627-d42486e27f96
 | **One-tap calling** | Call or WhatsApp from the card, log the outcome (No answer, Call back, Interested, Booked, Not interested, Wrong number, Do not call), and the next follow-up is set for you. |
 | **Follow-ups** | Call-backs, repeat-service reminders and jobs to confirm show up on their day for the right person. |
 | **Leads** | A searchable, sortable table with filters (status, region, size, owner, follow-up date, phone), a column picker, bulk reassign, and a privacy mode that masks phone numbers when you share your screen. |
+| **Add and edit leads** | Anyone can add a lead from a form (several phone numbers, region, size, location, reference, link) and edit its details later. A phone number or reference that already exists is refused, with a link to the existing lead. |
 | **Import** | Upload a CSV or JSON file from the admin screen (or run `npm run import`). Leads are matched by your reference or their phone number, so re-importing a file updates leads in place instead of duplicating them. |
 | **Schedule** | Day and week calendar. Drag waiting jobs onto a time, drag or resize to reschedule, assign a lead worker and helpers, and send them the job by WhatsApp. |
 | **Repeat service** | Fixed or flexible repeat plans (every N days) that book or remind the next visit on their own. |
@@ -48,7 +49,7 @@ https://github.com/user-attachments/assets/924c8a25-119e-4d07-9627-d42486e27f96
 | **Money** | Prices per job, payments (with optional receipt photos), cash held by workers, hand-overs, and who still owes you. |
 | **Team** | Invite-only sign-in (password, optionally Google). Admins see everything; callers see only their own leads. |
 | **Numbers** | Calls per caller today, daily call volume, outcomes and the pipeline by status. |
-| **Notifications** | A bell for bookings, moved jobs, overdue jobs, unassigned jobs, do-not-call conflicts and new imports. |
+| **Notifications** | A bell for bookings, moved jobs, overdue jobs, unassigned jobs, do-not-call conflicts and new imports. A daily check runs on its own; admins choose what it looks for and from what hour, see when it last ran, and can run it now. |
 | **Phones** | Works as a phone web app, because callers often work from their phone. |
 
 <table>
@@ -62,7 +63,11 @@ https://github.com/user-attachments/assets/924c8a25-119e-4d07-9627-d42486e27f96
   </tr>
   <tr>
     <td><img src="docs/media/import.webp" alt="Import leads from a CSV or JSON file" /></td>
+    <td><img src="docs/media/add-lead.webp" alt="Add a lead by hand" /></td>
+  </tr>
+  <tr>
     <td><img src="docs/media/follow-ups.webp" alt="Follow-ups for today" /></td>
+    <td><img src="docs/media/settings-notify.webp" alt="Daily notifications settings" /></td>
   </tr>
 </table>
 
@@ -119,11 +124,11 @@ pass `--force`, because it wipes demo tables.
 
 ### Start with your own data instead
 
-Skip `npm run db:seed`, create your own admin, and import a file:
+Skip `npm run db:seed`, create your own admin, then bring leads in (see [Getting your leads in](#getting-your-leads-in)):
 
 ```bash
 npm run create-admin -- you@example.com "Your Name"   # prints a temporary password once
-npm run import -- path/to/leads.csv                    # or use Admin → Import in the app
+npm run import -- path/to/leads.csv                    # or Admin → Import, or Add lead in the app
 ```
 
 ## Make it yours: `dialdesk.config.ts`
@@ -152,7 +157,19 @@ Colours and type are in [`src/app/globals.css`](src/app/globals.css).
 Working hours, time slots, repeat-plan defaults, snooze choices and cancel reasons are not in the file: admins change
 them in the app under **Settings**.
 
-## Importing your leads
+## Getting your leads in
+
+There are two ways, and both follow the same rules (duplicates, phone formats, do-not-call):
+
+- **Import a file** (admins): a CSV or JSON export from a spreadsheet, a web form, another CRM, a directory. Best for many leads.
+- **Add lead** (everyone): the button on **My leads** / **All leads** opens a form for one lead. A caller's new lead is
+  theirs to call; an admin picks an owner or leaves it in the call queue. **Edit details** on a lead page uses the same
+  form (admins: any lead; callers: their own). Status, owner, follow-ups and call history are never changed by it.
+
+Dialdesk never fetches data from outside links on its own: leads arrive only through these two doors. A lead's **link**
+is just stored and shown.
+
+### Importing a file
 
 Upload from **Admin → Import** (up to 4 MB). It checks the file first and lists problems by line before anything is
 written. Or use the command line for any size:
@@ -181,7 +198,7 @@ underscores don't matter. Columns Dialdesk doesn't know are listed and ignored.
 | `score` | `priority` | Queue order; higher is called first. Without it, leads rank by size. |
 | `link` | `url`, `website`, `profile` | An `http(s)` link shown on the lead |
 
-**How matching works.** A lead's key is its `reference`; without one, its first phone number; without either, its name
+**How matching works** (for imports and the Add lead form). A lead's key is its `reference`; without one, its first phone number; without either, its name
 and address. Re-importing a lead updates its details: empty cells never erase a value, and new phone numbers are
 added to the old ones. Its status, owner, follow-ups, calls, jobs and payments are never touched. If a new number
 belongs to a lead marked **Do not call**, the new lead is marked too, unless the number is shared by 5 or more leads
@@ -194,7 +211,7 @@ Admins get a bell notification with the number of new leads. To load leads from 
 
 1. **The admin sets up**: create your account (`npm run create-admin`), adjust **Settings** (hours, slots, repeat
    plans), add **Workers**, and invite callers under **Callers** (they get an email with a link to set a password).
-2. **Leads come in** through **Import**.
+2. **Leads come in** through **Import**, or one at a time with **Add lead**.
 3. **Callers work the queue**: **Next lead** → call → log the outcome. *Call back* and *Interested* schedule a
    follow-up; *Booked* creates a job in the backlog; *Do not call* blocks the person (and their number on other leads).
 4. **Follow-ups** shows each person what is due today: call-backs, repeat-service reminders and jobs to confirm.
@@ -221,16 +238,19 @@ any libSQL server work too.
    `TURSO_DATABASE_URL=libsql://... TURSO_AUTH_TOKEN=... npm run db:migrate`
 4. **Create the first admin** the same way: `npm run create-admin -- you@company.com "Your Name"`.
 5. **Deploy to Vercel**: import the repo and set the [environment variables](#environment-variables)
-   (`BETTER_AUTH_URL` is your production URL). `vercel.json` schedules the daily notification sweep; set
-   `CRON_SECRET` so only Vercel can call it.
-6. Optional: **Google sign-in** (create an OAuth client with the redirect URI `https://<your-domain>/api/auth/callback/google`)
+   (`BETTER_AUTH_URL` is your production URL).
+6. **Daily notifications** need no setup: the check runs on its own the first time an admin opens the app after the
+   hour chosen in **Settings → Daily notifications**. If you also want it to run when nobody opens the app, set
+   `CRON_SECRET`: `vercel.json` then calls `/api/cron/notify` once a day.
+7. Optional: **Google sign-in** (create an OAuth client with the redirect URI `https://<your-domain>/api/auth/callback/google`)
    and **receipt photos** (connect a *private* Vercel Blob store; it sets `BLOB_READ_WRITE_TOKEN`).
 
 When an upgrade adds files to `db/migrations`, run `npm run db:migrate` against production **before** deploying
 the new code. A migration is recorded only after it succeeds, so a failed run can be run again.
 
-**Not on Vercel?** `npm run build && npm start` runs anywhere with Node. Schedule `npm run notify` once a day (cron,
-a systemd timer, CI), or call `GET /api/cron/notify` with `Authorization: Bearer $CRON_SECRET`.
+**Not on Vercel?** `npm run build && npm start` runs anywhere with Node. Daily notifications work the same way; to run
+them without an admin visit, schedule `npm run notify` (cron, a systemd timer, CI) or call `GET /api/cron/notify` with
+`Authorization: Bearer $CRON_SECRET`.
 
 ## Environment variables
 
@@ -245,7 +265,7 @@ Names only; see [`.env.example`](.env.example). Never commit `.env`.
 | `RESEND_API_KEY`, `EMAIL_FROM` | in production | Invites and password resets. Locally, emails are printed to the server log. |
 | `EMAIL_SINK` | no | `resend` sends real email from localhost too |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | "Continue with Google". Without them, sign-in is password-only. |
-| `CRON_SECRET` | with the cron route | 16+ random characters protecting `/api/cron/notify` |
+| `CRON_SECRET` | no | 16+ random characters; turns on `/api/cron/notify` for a scheduler |
 | `BLOB_READ_WRITE_TOKEN` | no | Receipt photos (a private Vercel Blob store). Without it the receipt field is hidden. |
 | `NEXT_PUBLIC_TIME_ZONE` | no | Overrides `timeZone` in the config |
 | `TURSO_TEST_DATABASE_URL` (+ `TURSO_TEST_AUTH_TOKEN`) | for `npm test` | A separate, throwaway database. DB tests wipe tables. |
@@ -260,7 +280,7 @@ Names only; see [`.env.example`](.env.example). Never commit `.env`.
 | `npm run db:seed` | Demo accounts and data (local database only; `-- --test` or `-- --force` otherwise) |
 | `npm run create-admin -- <email> "<name>"` | Create an admin; prints a temporary password once |
 | `npm run import -- <file> [--dry-run]` | Import leads from CSV or JSON |
-| `npm run notify` | The daily notification sweep (overdue and unassigned jobs, DNC conflicts; prunes old rows) |
+| `npm run notify` | The daily notification check now (overdue and unassigned jobs, DNC conflicts; prunes old rows) |
 | `npm test` | Vitest (DB tests skip without `TURSO_TEST_DATABASE_URL`) |
 | `npm run typecheck` / `npm run lint` | Types and lint |
 
@@ -324,7 +344,11 @@ Found a vulnerability? Please open a private security advisory on GitHub rather 
 
 ## FAQ
 
-**Can I add more fields to a lead?** A lead has a fixed set of columns (reference, name, phones, address, location,
+**Can admins add, rename or remove lead fields from the app?** Not yet. The built-in fields are fixed because the call
+queue, search and duplicate checks depend on them, and the app never changes the database structure itself (that would
+risk losing data).
+
+**Can I add more fields to a lead in code?** A lead has a fixed set of columns (reference, name, phones, address, location,
 region, size, dates, score, link). To add one: a migration in `db/migrations`, the column in `src/lib/lead.ts`, a field in
 `src/features/import/parse.ts`, and wherever you want to show it (`src/features/queue/components/lead-facts.tsx`,
 `src/features/leads/components/leads-table.tsx`).

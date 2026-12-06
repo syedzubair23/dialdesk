@@ -1,8 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
-import { createClient } from "@tursodatabase/serverless/compat";
-import { requireDbConfig } from "@/lib/db-config";
 import { logError } from "@/lib/redact";
-import { runSweep, type SweepClient } from "@/features/notifications/sweep";
+import { runSweep } from "@/features/notifications/sweep";
+import { sweepClient } from "@/features/notifications/sweep-client";
 
 /** Constant-time compare so the secret can't be guessed byte by byte. */
 function authorized(request: Request): boolean {
@@ -20,7 +19,7 @@ function authorized(request: Request): boolean {
 export async function GET(request: Request): Promise<Response> {
   if (!authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const counts = await runSweep(createClient(requireDbConfig()) as unknown as SweepClient);
+    const counts = await runSweep(sweepClient());
     return Response.json({ ok: true, counts });
   } catch (e) {
     logError("cron-notify", e);

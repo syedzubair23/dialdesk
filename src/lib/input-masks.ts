@@ -1,7 +1,7 @@
 /** Pure helpers that keep wrong characters out of inputs as they are typed. */
 
-/** Phone: digits, space and hyphen only. */
-export const phoneChars = (v: string) => v.replace(/[^\d\s-]/g, "");
+/** Phone: digits, space and hyphen, plus one leading "+" for an international number. */
+export const phoneChars = (v: string) => (v.trimStart().startsWith("+") ? "+" : "") + v.replace(/[^\d\s-]/g, "");
 
 /** CNIC: digits only, shown as 12345-1234567-1 (a dash appears only once more digits follow). */
 export function formatCnic(v: string): string {

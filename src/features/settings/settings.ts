@@ -8,6 +8,9 @@ export const DEFAULT_SETTINGS = {
   dayStart: "07:00",
   dayEnd: "19:00",
   defaultDurationMinutes: 90,
+  /** Daily notification sweep: which kinds it writes, and the hour (team time zone) from which it runs. */
+  notifyKinds: { unassigned_soon: true, overdue: true, dnc_open_job: true },
+  notifyHour: 7,
   cancelReasons: ["Customer not available", "Customer cancelled", "Worker absent", "Weather", "Roof not accessible", "Other"],
 };
 
@@ -26,6 +29,8 @@ export const fieldSchemas = {
   dayStart: quarterBetween("05:00", "12:00", "Use 05:00 to 12:00 in 15-minute steps"),
   dayEnd: quarterBetween("14:00", "23:00", "Use 14:00 to 23:00 in 15-minute steps"),
   defaultDurationMinutes: z.number().int("Use 30 to 480 minutes").min(30, "Use 30 to 480 minutes").max(480, "Use 30 to 480 minutes"),
+  notifyKinds: z.object({ unassigned_soon: z.boolean(), overdue: z.boolean(), dnc_open_job: z.boolean() }).strict(),
+  notifyHour: z.number().int("Pick an hour").min(0, "Pick an hour").max(23, "Pick an hour"),
   cancelReasons: z.array(reason).min(1, "Keep at least one reason").max(15, "Up to 15 reasons")
     .refine((r) => new Set(r.map((x) => x.toLowerCase())).size === r.length, "Reasons must be unique")
     .refine((r) => r.includes("Other"), 'Must include "Other"'),

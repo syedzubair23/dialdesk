@@ -1,7 +1,11 @@
 import { connect } from "@tursodatabase/serverless";
 import { dbConfig } from "@/lib/db-config";
+import { withStaleStreamRetry } from "@/lib/stale-stream";
 
-export const testDb = () => connect(dbConfig("TURSO_TEST")!);
+// One shared connection: a new connection per call leaves a stream open on the server for each, and a local libSQL server
+// answers 429 once too many pile up. Retried like the app's db() when an idle stream expires.
+let conn: ReturnType<typeof connect> | undefined;
+export const testDb = () => (conn ??= withStaleStreamRetry(connect(dbConfig("TURSO_TEST")!)));
 
 type Fixture = { key: string; region?: string; score?: number; status?: string; dnc?: number; owner_id?: string | null;
   lease_until?: string | null; phones?: string[]; name?: string | null; size?: number | null; next_follow_up_at?: string | null };

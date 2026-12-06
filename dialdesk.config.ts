@@ -40,6 +40,8 @@ export default defineConfig({
     mobilePattern: null,
     /** Error shown when a worker's phone doesn't match. */
     mobileHint: "Enter a mobile number",
+    /** Example shown in empty phone fields. */
+    placeholder: "201 555 0123",
   },
 
   /**

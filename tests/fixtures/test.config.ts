@@ -8,7 +8,7 @@ export default defineConfig({
   timeZone: "Asia/Karachi",
   locale: "en-US",
   currency: { prefix: "Rs" },
-  phone: { countryCode: "92", trunkPrefix: "0", mobilePattern: /^03\d{9}$/, mobileHint: "Enter a Pakistani mobile number" },
+  phone: { countryCode: "92", trunkPrefix: "0", mobilePattern: /^03\d{9}$/, mobileHint: "Enter a Pakistani mobile number", placeholder: "03xx-xxxxxxx" },
   region: {
     label: "DISCO", plural: "DISCOs",
     options: ["FESCO", "GEPCO", "HAZECO", "HESCO", "IESCO", "LESCO", "MEPCO", "PESCO", "QESCO", "SEPCO", "TESCO", "K-Electric", "BTPL", "DHA-EME"],

@@ -3,6 +3,10 @@ import { MobileHeader } from "@/components/shell/mobile-header";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { Sidebar } from "@/components/shell/sidebar";
 import { cookies } from "next/headers";
+import { after } from "next/server";
+import { logError } from "@/lib/redact";
+import { sweepIfDue } from "@/features/notifications/sweep";
+import { sweepClient } from "@/features/notifications/sweep-client";
 import { dueCount } from "@/features/follow-ups/queries";
 import { unreadCount } from "@/features/notifications/queries";
 import { HIDE_PHONES_COOKIE, phonesHidden } from "@/features/privacy/phone-privacy";
@@ -11,6 +15,8 @@ import { ReceiptsProvider } from "@/features/money/receipts/receipts-context";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
+  // The daily notification sweep runs after this response, on the first admin visit past the chosen hour (no cron needed).
+  if (user.role === "admin") after(() => sweepIfDue(sweepClient()).catch((e) => logError("sweepIfDue", e)));
   const [followUps, unread] = await Promise.all([dueCount(user), unreadCount(user.id)]);
   const hidePhones = phonesHidden((await cookies()).get(HIDE_PHONES_COOKIE));
   return (

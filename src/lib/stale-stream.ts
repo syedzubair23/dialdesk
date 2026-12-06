@@ -6,10 +6,12 @@
  * The app never holds an interactive transaction open across calls, so no transaction state is lost either.
  */
 const STALE_MESSAGE = "HTTP error! status: 404";
+// A self-hosted libSQL server (`turso dev`, the libsql-server image) says it in words instead.
+const STALE_LOCAL = "The stream has expired due to inactivity";
 
 export function isStaleStream(error: unknown): boolean {
   for (let e = error, depth = 0; e instanceof Error && depth < 3; e = e.cause, depth++) {
-    if (e.message === STALE_MESSAGE) return true;
+    if (e.message === STALE_MESSAGE || e.message.includes(STALE_LOCAL)) return true;
   }
   return false;
 }

@@ -1,4 +1,5 @@
 "use client";
+import config from "@config";
 import type { ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
 import { caretAfterDigits, formatCnic, moneyDigits, phoneChars } from "@/lib/input-masks";
@@ -6,7 +7,7 @@ import { caretAfterDigits, formatCnic, moneyDigits, phoneChars } from "@/lib/inp
 type Props = Omit<ComponentProps<"input">, "onChange" | "value"> & { value: string; onChange: (v: string) => void };
 
 export function PhoneInput({ onChange, ...p }: Props) {
-  return <Input type="tel" inputMode="tel" maxLength={13} placeholder="03xx-xxxxxxx" autoComplete="off"
+  return <Input type="tel" inputMode="tel" maxLength={20} placeholder={config.phone.placeholder} autoComplete="off"
     onChange={(e) => onChange(phoneChars(e.target.value))} {...p} />;
 }
 

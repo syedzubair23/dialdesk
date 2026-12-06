@@ -17,6 +17,7 @@ import { getSettings } from "@/features/settings/queries";
 import { LeadMoney } from "@/features/money/components/lead-money";
 import { leadMoneyData } from "@/features/money/lead-data";
 import { phoneNotes } from "@/features/leads/phone-notes";
+import { EditLeadButton } from "@/features/leads/components/lead-form-buttons";
 
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const user = await requireUser();
@@ -33,7 +34,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const canLog = !lead.dnc && (user.role === "admin" || lead.owner_id === user.id);
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <Link href="/leads" className="w-fit text-muted-foreground hover:text-foreground">← My leads</Link>
+      <div className="flex items-center justify-between gap-2">
+        <Link href="/leads" className="w-fit text-muted-foreground hover:text-foreground">← My leads</Link>
+        {(isAdmin || lead.owner_id === user.id) && <EditLeadButton lead={lead} />}
+      </div>
       <CallCard lead={lead} phoneNotes={await phoneNotes(lead.id)} linkOthers={user.role === "admin"}>
         {canLog && <OutcomeForm key={lead.version} leadId={lead.id} version={lead.version} slots={await listSlots()} times={times} />}
       </CallCard>

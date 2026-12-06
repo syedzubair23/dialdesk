@@ -5,7 +5,7 @@ export type DialdeskConfig = {
   timeZone: string;
   locale: string;
   currency: { prefix: string };
-  phone: { countryCode: string; trunkPrefix: string; mobilePattern: RegExp | null; mobileHint: string };
+  phone: { countryCode: string; trunkPrefix: string; mobilePattern: RegExp | null; mobileHint: string; placeholder: string };
   region: { label: string; plural: string; options: readonly [string, ...string[]]; defaultLeadFilter: string | null };
   size: { label: string; unit: string; stops: readonly number[]; presets: readonly (readonly [string, string])[] };
   service: { noun: string; plural: string };

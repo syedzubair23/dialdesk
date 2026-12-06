@@ -64,7 +64,7 @@ describe.skipIf(!hasTestDb)("importLeads (test DB)", () => {
       { sql: "INSERT INTO user (id, name, email, emailVerified, createdAt, updatedAt, role) VALUES ('imp-caller', 'C', 'imp-c@x.test', 1, ?, ?, 'user')", args: [at, at] },
     ], "immediate");
     await notifyAdmins(client(), 3, new Date(at));
-    const rows = await testDb().all("SELECT user_id, title FROM notifications WHERE kind = 'leads_imported'");
+    const rows = await testDb().all("SELECT user_id, title FROM notifications WHERE kind = 'leads_imported' AND user_id LIKE 'imp-%'");
     expect(rows.map((r) => [r.user_id, r.title])).toEqual([["imp-admin", "3 new leads imported"]]);
     await testDb().batch(["DELETE FROM notifications", "DELETE FROM user WHERE id IN ('imp-admin', 'imp-caller')"], "immediate");
   });

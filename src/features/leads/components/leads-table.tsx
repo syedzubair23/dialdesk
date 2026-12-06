@@ -114,8 +114,8 @@ function saveColumns(value: string) {
   window.dispatchEvent(new Event(storageKey));
 }
 
-export function LeadsTable({ leads, filters, now, toolbar, callers }: {
-  leads: LeadListRow[]; filters: LeadFilters; now: string; toolbar: ReactNode;
+export function LeadsTable({ leads, filters, now, toolbar, actions, callers }: {
+  leads: LeadListRow[]; filters: LeadFilters; now: string; toolbar: ReactNode; actions?: ReactNode;
   /** Admin on All leads only: enables row selection and bulk assign. */
   callers?: Caller[];
 }) {
@@ -146,6 +146,8 @@ export function LeadsTable({ leads, filters, now, toolbar, callers }: {
     <>
       <div className="flex shrink-0 items-center justify-between gap-2">
         <h1 className="text-xl font-semibold tracking-tight">{filters.scope === "all" ? "All leads" : "My leads"}</h1>
+        <div className="flex items-center gap-2">
+        {actions}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="bg-card"><Columns3 /> Columns</Button>
@@ -170,6 +172,7 @@ export function LeadsTable({ leads, filters, now, toolbar, callers }: {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </div>
       {toolbar}
       {selectable && picked.size > 0 && (

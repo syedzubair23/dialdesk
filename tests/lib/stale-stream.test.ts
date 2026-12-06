@@ -22,6 +22,9 @@ describe("isStaleStream", () => {
     expect(isStaleStream(stale())).toBe(true);
     expect(isStaleStream(staleCompat())).toBe(true);
     expect(isStaleStream(new Error("HTTP error! status: 500"))).toBe(false);
+    // A local libsql-server reports it in words, sometimes wrapped by the compat client.
+    expect(isStaleStream(new Error("The stream has expired due to inactivity"))).toBe(true);
+    expect(isStaleStream(new Error("EXECUTE_ERROR", { cause: new Error("The stream has expired due to inactivity") }))).toBe(true);
     expect(isStaleStream(new Error("HTTP error! status: 4040"))).toBe(false);
     expect(isStaleStream(new Error("UNIQUE constraint failed: jobs.id"))).toBe(false);
     expect(isStaleStream("HTTP error! status: 404")).toBe(false);
