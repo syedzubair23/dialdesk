@@ -8,11 +8,11 @@
 Import a list of leads, let your callers work through it one call at a time, book jobs on a shared calendar,
 send workers out, and track who has paid.
 
-[![Watch the 70-second demo](docs/media/demo-poster.webp)](docs/media/dialdesk-demo.mp4)
-
-▶ **[Watch the 70-second demo](docs/media/dialdesk-demo.mp4)**
-
 </div>
+
+https://github.com/user-attachments/assets/924c8a25-119e-4d07-9627-d42486e27f96
+
+<p align="center"><sub>Video not playing? <a href="docs/media/dialdesk-demo.mp4">Open the 70-second demo</a>.</sub></p>
 
 ---
 
