@@ -1,0 +1,5 @@
+reference,name,phone,address,location,region,size,first_seen,last_seen,score,link
+ACME-1001,Jordan Ellis,(201) 555-0181,"14 Oak Avenue, Fairview","14 Oak Avenue, Fairview",North,12,2024-03-02,2025-06-15,,https://example.com/listing/acme-1001
+ACME-1002,Brightside Pharmacy,312 555-0182; 312 555-0183,"220 Mill Road, Lakeside","220 Mill Road, Lakeside",South,40,2023-11-20,2025-02-01,,
+ACME-1003,Rosa Delgado,+1 415 555-0184,"9 Cedar Court, Brookfield",,East,,2025-01-10,,80,
+,Kai Morgan,512 555-0185,"77 Station Road, Westbury",,West,6,,,,
